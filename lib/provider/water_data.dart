@@ -60,4 +60,15 @@ class WaterData extends ChangeNotifier {
     notifyListeners();
     return waterDataList;
   }
+
+  void delete(WaterModel waterModel) {
+    final url = Uri.https(
+      'water-intake-eaeba-default-rtdb.firebaseio.com',
+      'water/${waterModel.id}.json',
+    );
+    http.delete(url);
+
+    waterDataList.removeWhere((element) => element.id == waterModel.id!);
+    notifyListeners();
+  }
 }
