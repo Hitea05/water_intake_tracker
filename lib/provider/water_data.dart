@@ -49,6 +49,7 @@ class WaterData extends ChangeNotifier {
       for (var water in extractedData.entries) {
         waterDataList.add(
           WaterModel(
+            id: water.key,
             amount: water.value['amount'],
             dateTime: DateTime.parse(water.value['dateTime']),
             unit: water.value['unit'],
