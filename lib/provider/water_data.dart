@@ -61,6 +61,35 @@ class WaterData extends ChangeNotifier {
     return waterDataList;
   }
 
+  String getWeekday(DateTime dateTime) {
+    switch (dateTime.weekday) {
+      case 1:
+        return 'Mon';
+      case 2:
+        return 'Tue';
+      case 3:
+        return 'Wed';
+      case 4:
+        return 'Thu';
+      case 5:
+        return 'Fri';
+      case 6:
+        return 'Sat';
+      case 7:
+        return 'Sun';
+      default:
+        return '';
+    }
+  }
+
+  DateTime getStartOfWeek() {
+    DateTime? startofWeek;
+    DateTime now = DateTime.now();
+    int currentWeekday = now.weekday;
+    startofWeek = now.subtract(Duration(days: currentWeekday - 1));
+    return startofWeek;
+  }
+
   void delete(WaterModel waterModel) {
     final url = Uri.https(
       'water-intake-eaeba-default-rtdb.firebaseio.com',

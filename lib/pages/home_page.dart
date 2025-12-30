@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 import 'package:water_intake_tracker/models/water.dart';
 import 'package:water_intake_tracker/provider/water_data.dart';
 import 'package:water_intake_tracker/widgets/theme_icon.dart';
+import 'package:water_intake_tracker/widgets/water_summary.dart';
 import 'package:water_intake_tracker/widgets/water_tile.dart';
 
 class HomePage extends StatefulWidget {
@@ -15,10 +16,31 @@ class HomePage extends StatefulWidget {
 class _HomePageState extends State<HomePage> {
   final amountController = TextEditingController();
 
+  bool _isLoading = true;
+
   @override
   void initState() {
-    Provider.of<WaterData>(context, listen: false).getWater();
+    loadData();
     super.initState();
+  }
+
+  void loadData() async {
+    await Provider.of<WaterData>(context, listen: false).getWater().then(
+      (waters) => {
+        if (waters.isNotEmpty)
+          {
+            setState(() {
+              _isLoading = false;
+            }),
+          }
+        else
+          {
+            setState(() {
+              _isLoading = true;
+            }),
+          },
+      },
+    );
   }
 
   void saveWater() async {
@@ -33,28 +55,6 @@ class _HomePageState extends State<HomePage> {
       return;
     }
   }
-
-  // void saveWater(String amount) async {
-  //   final url = Uri.https(
-  //     'water-intake-eaeba-default-rtdb.firebaseio.com',
-  //     'water.json',
-  //   );
-
-  //   var response = await http.post(
-  //     url,
-  //     headers: {"Content-Type": "application/json"},
-  //     body: json.encode({
-  //       "amount": double.parse(amount),
-  //       "dateTime": DateTime.now().toIso8601String(),
-  //       "unit": "ml",
-  //     }),
-  //   );
-  //   if (response.statusCode == 200 || response.statusCode == 201) {
-  //     print('Data saved');
-  //   } else {
-  //     print('Failed to save data');
-  //   }
-  // }
 
   void addWater() {
     showDialog(
@@ -87,16 +87,13 @@ class _HomePageState extends State<HomePage> {
               amountController.clear();
               Navigator.pop(context);
             },
-            child: Text('Cancle'),
+            child: Text('Cancel'),
           ),
           TextButton(
             onPressed: () {
               saveWater();
               amountController.clear();
               Navigator.pop(context);
-              // saveWater(amountController.text);
-              // amountController.clear();
-              // Navigator.pop(context);
             },
             child: Text('Save'),
           ),
@@ -117,27 +114,39 @@ class _HomePageState extends State<HomePage> {
           backgroundColor: colortheme.inversePrimary,
           actions: [ThemeIcon()],
         ),
-        body: ListView.builder(
-          itemCount: value.waterDataList.length,
-          itemBuilder: (context, index) {
-            final waterModel = value.waterDataList[index];
-            return WaterTile(waterModel: waterModel);
-          },
+        body: ListView(
+          children: [
+            WaterSummary(startofWeek: WaterData().getStartOfWeek()),
+            !_isLoading
+                ? value.waterDataList.isEmpty
+                      ? Center(
+                          child: Text(
+                            'There is no data.',
+                            style: textTheme.bodyMedium,
+                          ),
+                        )
+                      : ListView.builder(
+                          shrinkWrap: true,
+                          physics: const NeverScrollableScrollPhysics(),
+                          itemCount: value.waterDataList.length,
+                          itemBuilder: (context, index) {
+                            final waterModel = value.waterDataList[index];
+                            return WaterTile(waterModel: waterModel);
+                          },
+                        )
+                : const Center(child: CircularProgressIndicator()),
+          ],
         ),
         drawer: SafeArea(child: Drawer()),
-        floatingActionButton: Row(
-          mainAxisAlignment: .center,
-          children: [
-            FloatingActionButton(
-              elevation: 20,
-
-              onPressed: addWater,
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadiusGeometry.circular(20),
-              ),
-              child: Icon(Icons.add),
-            ),
-          ],
+        floatingActionButtonLocation: .centerFloat,
+        floatingActionButton: FloatingActionButton(
+          elevation: 20,
+          isExtended: true,
+          onPressed: addWater,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadiusGeometry.circular(20),
+          ),
+          child: const Icon(Icons.add),
         ),
       ),
     );
