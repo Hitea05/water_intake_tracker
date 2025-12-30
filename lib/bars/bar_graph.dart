@@ -35,18 +35,81 @@ class BarGraph extends StatelessWidget {
       satWaterAmt: satWaterAmt,
     );
     bardata.intiBarData();
-    return BarChart(
-      BarChartData(
-        maxY: maxY,
-        minY: 0,
-        barGroups: bardata.barData
-            .map(
-              (data) => BarChartGroupData(
-                x: data.x,
-                barRods: [BarChartRodData(toY: data.y)],
+    var colorTheme = Theme.of(context).colorScheme;
+    return Padding(
+      padding: const EdgeInsets.all(15.0),
+      child: BarChart(
+        BarChartData(
+          gridData: FlGridData(show: false),
+          borderData: FlBorderData(show: false),
+          titlesData: FlTitlesData(
+            show: true,
+            topTitles: const AxisTitles(
+              sideTitles: SideTitles(showTitles: false),
+            ),
+            leftTitles: AxisTitles(sideTitles: SideTitles(showTitles: false)),
+            rightTitles: AxisTitles(sideTitles: SideTitles(showTitles: false)),
+            bottomTitles: AxisTitles(
+              sideTitles: SideTitles(
+                reservedSize: 30,
+                showTitles: true,
+                getTitlesWidget: getBottomTitlesWidgets,
               ),
-            )
-            .toList(),
+            ),
+          ),
+          maxY: maxY,
+          minY: 0,
+          barTouchData: BarTouchData(
+            touchTooltipData: BarTouchTooltipData(
+              getTooltipColor: (group) => colorTheme.secondaryContainer,
+              getTooltipItem: (group, groupIndex, rod, rodIndex) {
+                return BarTooltipItem(
+                  '${rod.toY.round()} ml',
+                  TextStyle(
+                    color: colorTheme.onSecondaryContainer,
+                    fontWeight: FontWeight.bold,
+                  ),
+                );
+              },
+            ),
+          ),
+          barGroups: bardata.barData.map((data) {
+            return BarChartGroupData(
+              x: data.x,
+              barRods: [
+                BarChartRodData(
+                  toY: data.y,
+                  width: 18,
+                  color: colorTheme.primary,
+                  borderRadius: BorderRadius.only(
+                    topLeft: Radius.circular(6),
+                    topRight: Radius.circular(6),
+                  ),
+                  backDrawRodData: BackgroundBarChartRodData(
+                    show: true,
+                    toY: maxY,
+                    color: colorTheme.surfaceContainerHighest,
+                  ),
+                ),
+              ],
+            );
+          }).toList(),
+        ),
+      ),
+    );
+  }
+
+  Widget getBottomTitlesWidgets(double value, TitleMeta meta) {
+    const days = ['S', 'M', 'T', 'W', 'T', 'F', 'S'];
+    int index = value.toInt();
+
+    String text = (index >= 0 && index < days.length) ? days[index] : '';
+
+    return SideTitleWidget(
+      meta: meta,
+      child: Text(
+        text,
+        style: const TextStyle(fontSize: 12, fontWeight: .bold),
       ),
     );
   }
