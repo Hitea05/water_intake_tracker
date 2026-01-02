@@ -137,30 +137,41 @@ class _HomePageState extends State<HomePage> {
         ),
         drawer: SafeArea(
           child: Drawer(
-            child: Column(
-              spacing: 20,
-              mainAxisAlignment: .start,
-              crossAxisAlignment: .start,
+            child: ListView(
               children: [
-                Container(
-                  width: double.infinity,
-                  height: 100,
-                  color: colortheme.primaryContainer,
-                  child: Text('Water Intake Go', style: textTheme.displaySmall),
-                ),
-                TextButton(
-                  onPressed: () {},
-                  child: Text(
-                    'Setting',
-                    style: textTheme.displaySmall!.copyWith(fontSize: 16),
-                  ),
-                ),
-                TextButton(
-                  onPressed: () {},
-                  child: Text(
-                    'Option',
-                    style: textTheme.displaySmall!.copyWith(fontSize: 16),
-                  ),
+                Column(
+                  spacing: 20,
+                  mainAxisAlignment: .start,
+                  crossAxisAlignment: .start,
+                  children: [
+                    DrawerHeader(
+                      decoration: BoxDecoration(
+                        color: colortheme.inversePrimary,
+                        borderRadius: BorderRadius.circular(10),
+                      ),
+
+                      child: Text(
+                        'Water Intake Go',
+                        style: textTheme.displaySmall!.copyWith(
+                          fontWeight: .bold,
+                        ),
+                      ),
+                    ),
+                    TextButton(
+                      onPressed: () {},
+                      child: Text(
+                        'Setting',
+                        style: textTheme.displaySmall!.copyWith(fontSize: 16),
+                      ),
+                    ),
+                    TextButton(
+                      onPressed: () {},
+                      child: Text(
+                        'Option',
+                        style: textTheme.displaySmall!.copyWith(fontSize: 16),
+                      ),
+                    ),
+                  ],
                 ),
               ],
             ),
