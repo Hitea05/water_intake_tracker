@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:water_intake_tracker/models/water.dart';
+import 'package:water_intake_tracker/pages/about.dart';
+import 'package:water_intake_tracker/pages/setting_screen.dart';
 import 'package:water_intake_tracker/provider/water_data.dart';
 import 'package:water_intake_tracker/widgets/theme_icon.dart';
 import 'package:water_intake_tracker/widgets/water_summary.dart';
@@ -158,16 +160,30 @@ class _HomePageState extends State<HomePage> {
                       ),
                     ),
                     TextButton(
-                      onPressed: () {},
+                      onPressed: () {
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (context) => SettingScreen(),
+                          ),
+                        );
+                      },
                       child: Text(
                         'Setting',
                         style: textTheme.displaySmall!.copyWith(fontSize: 16),
                       ),
                     ),
                     TextButton(
-                      onPressed: () {},
+                      onPressed: () {
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (context) => AboutScreen(),
+                          ),
+                        );
+                      },
                       child: Text(
-                        'Option',
+                        'About',
                         style: textTheme.displaySmall!.copyWith(fontSize: 16),
                       ),
                     ),
