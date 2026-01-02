@@ -1,40 +1,50 @@
 import 'dart:convert';
+import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 import 'package:water_intake_tracker/models/water.dart';
+import 'package:water_intake_tracker/util/convert_datetime_tostring.dart';
 
 class WaterData extends ChangeNotifier {
   List<WaterModel> waterDataList = [];
 
-  void addWater(WaterModel water) async {
+  Future<void> addWater(WaterModel water) async {
     final url = Uri.https(
       'water-intake-eaeba-default-rtdb.firebaseio.com',
       'water.json',
     );
+    try {
+      var response = await http
+          .post(
+            url,
+            headers: {"Content-Type": "application/json"},
+            body: json.encode({
+              "amount": water.amount,
+              "dateTime": DateTime.now().toIso8601String(),
+              "unit": "ml",
+            }),
+          )
+          .timeout(Duration(seconds: 10));
+      if (response.statusCode == 200) {
+        final extractedData =
+            json.decode(response.body) as Map<String, dynamic>;
 
-    var response = await http.post(
-      url,
-      headers: {"Content-Type": "application/json"},
-      body: json.encode({
-        "amount": double.parse(water.amount.toString()),
-        "dateTime": DateTime.now().toIso8601String(),
-        "unit": "ml",
-      }),
-    );
-    if (response.statusCode == 200) {
-      final extractedData = json.decode(response.body) as Map<String, dynamic>;
-
-      waterDataList.add(
-        WaterModel(
-          id: extractedData['name'],
-          amount: water.amount,
-          dateTime: DateTime.parse(water.dateTime.toString()),
-          unit: water.unit,
-        ),
-      );
+        waterDataList.add(
+          WaterModel(
+            id: extractedData['name'],
+            amount: water.amount,
+            dateTime: water.dateTime,
+            unit: water.unit,
+          ),
+        );
+      }
+      notifyListeners();
+    } on SocketException {
+      print('Network blocked. Data not save to cloud.');
+    } catch (e) {
+      print('Error saving data: $e');
     }
-    notifyListeners();
   }
 
   Future<List<WaterModel>> getWater() async {
@@ -42,23 +52,29 @@ class WaterData extends ChangeNotifier {
       'water-intake-eaeba-default-rtdb.firebaseio.com',
       'water.json',
     );
-    final response = await http.get(url);
-    if (response.statusCode == 200 && response.body != 'null') {
-      waterDataList.clear();
-      final extractedData = json.decode(response.body) as Map<String, dynamic>;
-      for (var water in extractedData.entries) {
-        waterDataList.add(
-          WaterModel(
-            id: water.key,
-            amount: water.value['amount'],
-            dateTime: DateTime.parse(water.value['dateTime']),
-            unit: water.value['unit'],
-          ),
-        );
+    waterDataList.clear();
+    try {
+      final response = await http.get(url).timeout(Duration(seconds: 10));
+      if (response.statusCode == 200 && response.body != 'null') {
+        final extractedData =
+            json.decode(response.body) as Map<String, dynamic>;
+        for (var water in extractedData.entries) {
+          waterDataList.add(
+            WaterModel(
+              id: water.key,
+              amount: water.value['amount'],
+              dateTime: DateTime.parse(water.value['dateTime']),
+              unit: water.value['unit'],
+            ),
+          );
+        }
       }
+      notifyListeners();
+      return waterDataList;
+    } catch (e) {
+      print("Error fetching data: $e");
+      return [];
     }
-    notifyListeners();
-    return waterDataList;
   }
 
   String getWeekday(DateTime dateTime) {
@@ -99,5 +115,33 @@ class WaterData extends ChangeNotifier {
 
     waterDataList.removeWhere((element) => element.id == waterModel.id!);
     notifyListeners();
+  }
+
+  String calculateWeeklyWaterIntake() {
+    double weeklyWaterIntake = 0;
+
+    for (var water in waterDataList) {
+      weeklyWaterIntake += water.amount;
+    }
+
+    return weeklyWaterIntake.toStringAsFixed(2);
+  }
+
+  Map<String, double> dailyWaterIntakeSummary() {
+    Map<String, double> dailyIntakeSummary = {};
+
+    for (var water in waterDataList) {
+      String date = convertDateTimeToString(water.dateTime);
+      double amount = water.amount;
+
+      if (dailyIntakeSummary.containsKey(date)) {
+        double currentAmount = dailyIntakeSummary[date]!;
+        currentAmount += amount;
+        dailyIntakeSummary[date] = currentAmount;
+      } else {
+        dailyIntakeSummary.addAll({date: amount});
+      }
+    }
+    return dailyIntakeSummary;
   }
 }

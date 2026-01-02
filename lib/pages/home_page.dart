@@ -116,7 +116,7 @@ class _HomePageState extends State<HomePage> {
         ),
         body: ListView(
           children: [
-            WaterSummary(startofWeek: WaterData().getStartOfWeek()),
+            WaterSummary(startofWeek: value.getStartOfWeek()),
             !_isLoading
                 ? value.waterDataList.isEmpty
                       ? Center(
