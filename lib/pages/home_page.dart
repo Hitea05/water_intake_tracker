@@ -25,22 +25,17 @@ class _HomePageState extends State<HomePage> {
   }
 
   void loadData() async {
-    await Provider.of<WaterData>(context, listen: false).getWater().then(
-      (waters) => {
-        if (waters.isNotEmpty)
-          {
-            setState(() {
-              _isLoading = false;
-            }),
-          }
-        else
-          {
-            setState(() {
-              _isLoading = true;
-            }),
-          },
-      },
-    );
+    try {
+      await Provider.of<WaterData>(context, listen: false).getWater();
+    } catch (e) {
+      print("Error loading: $e");
+    } finally {
+      if (mounted) {
+        setState(() {
+          _isLoading = false;
+        });
+      }
+    }
   }
 
   void saveWater() async {
@@ -109,7 +104,10 @@ class _HomePageState extends State<HomePage> {
     return Consumer<WaterData>(
       builder: (context, value, child) => Scaffold(
         appBar: AppBar(
-          title: Text('Weekly :', style: textTheme.titleLarge),
+          title: Text(
+            'Weekly : ${value.calculateWeeklyWaterIntake()} ml',
+            style: textTheme.titleLarge,
+          ),
           centerTitle: true,
           backgroundColor: colortheme.inversePrimary,
           actions: [ThemeIcon()],
@@ -137,7 +135,37 @@ class _HomePageState extends State<HomePage> {
                 : const Center(child: CircularProgressIndicator()),
           ],
         ),
-        drawer: SafeArea(child: Drawer()),
+        drawer: SafeArea(
+          child: Drawer(
+            child: Column(
+              spacing: 20,
+              mainAxisAlignment: .start,
+              crossAxisAlignment: .start,
+              children: [
+                Container(
+                  width: double.infinity,
+                  height: 100,
+                  color: colortheme.primaryContainer,
+                  child: Text('Water Intake Go', style: textTheme.displaySmall),
+                ),
+                TextButton(
+                  onPressed: () {},
+                  child: Text(
+                    'Setting',
+                    style: textTheme.displaySmall!.copyWith(fontSize: 16),
+                  ),
+                ),
+                TextButton(
+                  onPressed: () {},
+                  child: Text(
+                    'Option',
+                    style: textTheme.displaySmall!.copyWith(fontSize: 16),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
         floatingActionButtonLocation: .centerFloat,
         floatingActionButton: FloatingActionButton(
           elevation: 20,
